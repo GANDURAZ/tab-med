@@ -1,0 +1,6 @@
+﻿Flask
+Flask_Login
+Werkzeug
+openpyxl
+gunicorn
+holidays

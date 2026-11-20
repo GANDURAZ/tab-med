@@ -1,0 +1,329 @@
+﻿{% extends "base.html" %}
+{% block title %}Табель — Медицинский кабинет{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-head">
+        <h2>Табель на {{ month_label }}</h2>
+        <div class="month-nav">
+            <a href="{{ url_for('timesheet', month=prev_month) }}" class="month-nav__btn">←</a>
+            <form method="get" action="{{ url_for('timesheet') }}" class="month-nav__form">
+                <input type="month" name="month" value="{{ '%04d-%02d' % (year, month) }}"
+                       onchange="this.form.submit()">
+            </form>
+            <a href="{{ url_for('timesheet', month=next_month) }}" class="month-nav__btn">→</a>
+            <a href="{{ url_for('timesheet') }}" class="month-nav__today">Сегодня</a>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <form method="get" class="filters-form">
+            <input type="hidden" name="month" value="{{ month_str }}">
+            <input type="hidden" name="filter_submitted" value="1">
+            <label class="filter-item">
+                <span>Площадка:</span>
+                <select name="site" onchange="this.form.submit()">
+                    <option value="">Все</option>
+                    {% for s in SITES %}
+                    <option value="{{ s }}" {% if site_filter == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <details class="shift-filter">
+                <summary>
+                    Смены: {% if shift_filter_active %}{{ shift_filter|length }} выбрано{% else %}все{% endif %}
+                </summary>
+                <div class="shift-filter__body">
+                    <div class="shift-filter__actions">
+                        <button type="button" class="btn-mini"
+                                onclick="
+                                    const f = this.closest('form');
+                                    const checks = f.querySelectorAll('input[name=shift]');
+                                    {% if shift_filter_active %}
+                                        checks.forEach(c => c.checked = false);
+                                    {% else %}
+                                        checks.forEach(c => c.checked = true);
+                                    {% endif %}
+                                    f.submit();
+                                ">{% if shift_filter_active %}Снять все{% else %}Выбрать все{% endif %}</button>
+                    </div>
+                    {% for s in all_shifts %}
+                    <label class="filter-shift">
+                        <input type="checkbox" name="shift" value="{{ s.id }}"
+                               {% if s.id in checked_shift_ids %}checked{% endif %}>
+                        {{ s.time_start }}–{{ s.time_end }}
+                    </label>
+                    {% endfor %}
+                    <button type="submit" class="btn-primary btn-mini" style="margin-top:6px;">Применить</button>
+                </div>
+            </details>
+        </form>
+
+        <a class="btn-primary"
+           href="{{ url_for('timesheet_export', month=month_str, site=site_filter or '', shifts=shifts_param) }}">
+            Скачать XLSX
+        </a>
+    </div>
+
+    {% if all_shifts and shifts %}
+    <div class="timesheet-wrap">
+        <table class="timesheet">
+            <thead>
+                <tr>
+                    <th class="sticky-col">ФИО</th>
+                    <th class="site-col">Площадка</th>
+                    {% for d in days %}
+                    <th class="day-col{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                        <div class="day-num">{{ d.day }}</div>
+                        <div class="day-wd">{{ d.weekday }}</div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="sticky-col{% if u.color_label %} color-marked{% endif %}"
+                        {% if u.color_label %}style="background: #{{ u.color_label }};"{% endif %}>
+                        <div class="emp-name">{{ u.full_name or u.username }}</div>
+                        {% if current_user.can_view_employees %}
+                        <div class="emp-actions">
+                            <a href="{{ url_for('employee_shifts', user_id=u.id, month=month_str) }}"
+                               class="btn-mini">Изменить</a>
+                            <a href="{{ url_for('employee_profile', user_id=u.id, month=month_str) }}"
+                               class="btn-mini">ЛК</a>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="site-col">{{ u.site or "—" }}</td>
+                    {% for d in days %}
+                    {% set entry = entries.get((u.id, d.date)) %}
+                    <td class="cell{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                        {% if entry %}
+                            {% for sid in entry %}
+                                {% if sid in shifts_by_id %}
+                                    {% set s = shifts_by_id[sid] %}
+                                    <span class="shift-badge">{{ s.time_start }}–{{ s.time_end }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td class="sticky-col" colspan="2">—</td>
+                    <td colspan="{{ days|length }}" style="text-align:center;color:#98a2b3;">
+                        Нет сотрудников, соответствующих фильтру
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <tr class="totals-row totals-grand">
+                    <td class="sticky-col"><strong>Итого</strong></td>
+                    <td class="site-col"></td>
+                    {% for d in days %}
+                    <td class="cell totals-cell{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                        {% for s in shifts %}
+                            {% set c = shift_day_counts.get((s.id, d.date), 0) %}
+                            {% if c %}<div class="total-item">{{ s.time_start }}–{{ s.time_end }} - {{ c }}</div>{% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                {% if unique_display_names %}
+                <tr class="totals-row totals-names">
+                    <td class="sticky-col"><strong>Итого по названиям</strong></td>
+                    <td class="site-col"></td>
+                    {% for d in days %}
+                    <td class="cell totals-cell{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                        {% for name in unique_display_names %}
+                            {% set c = name_day_counts.get((name, d.date), 0) %}
+                            {% if c %}<div class="total-item total-item--name">{{ name }}: {{ c }}</div>{% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% elif not all_shifts %}
+    <p class="empty">Пока нет смен.</p>
+    {% elif not shifts %}
+    <p class="empty">Выберите хотя бы одну смену в фильтре.</p>
+    {% endif %}
+
+    {% if all_shifts and not current_user.is_observer %}
+    <details class="req-section"{% if not current_user.can_view_employees %} open{% endif %}>
+        <summary>Потребность в людях</summary>
+
+        {% if current_user.can_view_employees %}
+        <form method="post" class="req-form">
+            <input type="hidden" name="month" value="{{ month_str }}">
+            <div class="timesheet-wrap">
+                <table class="timesheet req-table">
+                    <thead>
+                        <tr>
+                            <th class="sticky-col">Смена</th>
+                            <th class="site-col">Время</th>
+                            {% for d in days %}
+                            <th class="day-col{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                                <div class="day-num">{{ d.day }}</div>
+                                <div class="day-wd">{{ d.weekday }}</div>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in all_shifts %}
+                        <tr>
+                            <td class="sticky-col">{{ s.name }}</td>
+                            <td class="site-col">{{ s.time_start }}–{{ s.time_end }}</td>
+                            {% for d in days %}
+                            {% set req = requirements.get((d.date, s.id), 0) %}
+                            {% set taken = taken_counts.get((d.date, s.id), 0) %}
+                            {% set classes = "cell" %}
+                            {% if d.is_non_working %}{% set classes = classes + " weekend" %}{% endif %}
+                            {% if d.is_holiday %}{% set classes = classes + " holiday" %}{% endif %}
+                            {% if d.is_today %}{% set classes = classes + " today" %}{% endif %}
+                            {% if req > 0 %}
+                                {% set diff = taken - req %}
+                                {% if diff <= -2 %}{% set classes = classes + " req-red" %}
+                                {% elif diff == -1 %}{% set classes = classes + " req-yellow" %}
+                                {% elif diff == 0 %}{% set classes = classes + " req-green" %}
+                                {% else %}{% set classes = classes + " req-blue" %}
+                                {% endif %}
+                            {% endif %}
+                            <td class="{{ classes }}">
+                                <div class="req-cell">
+                                    <input type="number" min="0"
+                                           name="req_{{ d.date }}_{{ s.id }}"
+                                           value="{{ req or '' }}"
+                                           class="req-input" placeholder="0">
+                                    {% if req > 0 %}<div class="req-taken">{{ taken }} из {{ req }}</div>{% endif %}
+                                </div>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+
+                        {% if unique_all_names %}
+                        <tr class="totals-row totals-names">
+                            <td class="sticky-col" colspan="2"><strong>Итого по названиям</strong></td>
+                            {% for d in days %}<td class="cell"></td>{% endfor %}
+                        </tr>
+                        {% for name in unique_all_names %}
+                        <tr class="totals-row totals-names">
+                            <td class="sticky-col">{{ name }}</td>
+                            <td class="site-col"></td>
+                            {% for d in days %}
+                            {% set req = name_req_day.get((name, d.date), 0) %}
+                            {% set taken = name_taken_day.get((name, d.date), 0) %}
+                            {% set classes = "cell" %}
+                            {% if d.is_non_working %}{% set classes = classes + " weekend" %}{% endif %}
+                            {% if d.is_holiday %}{% set classes = classes + " holiday" %}{% endif %}
+                            {% if d.is_today %}{% set classes = classes + " today" %}{% endif %}
+                            {% if req > 0 %}
+                                {% set diff = taken - req %}
+                                {% if diff <= -2 %}{% set classes = classes + " req-red" %}
+                                {% elif diff == -1 %}{% set classes = classes + " req-yellow" %}
+                                {% elif diff == 0 %}{% set classes = classes + " req-green" %}
+                                {% else %}{% set classes = classes + " req-blue" %}
+                                {% endif %}
+                            {% endif %}
+                            <td class="{{ classes }}">{% if req > 0 %}{{ taken }} / {{ req }}{% elif taken > 0 %}{{ taken }}{% endif %}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="req-actions">
+                <button type="submit" class="btn-primary">Сохранить потребности</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="timesheet-wrap">
+            <table class="timesheet req-table">
+                <thead>
+                    <tr>
+                        <th class="sticky-col">Смена</th>
+                        <th class="site-col">Время</th>
+                        {% for d in days %}
+                        <th class="day-col{% if d.is_non_working %} weekend{% endif %}{% if d.is_holiday %} holiday{% endif %}{% if d.is_today %} today{% endif %}">
+                            <div class="day-num">{{ d.day }}</div>
+                            <div class="day-wd">{{ d.weekday }}</div>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in all_shifts %}
+                    <tr>
+                        <td class="sticky-col">{{ s.name }}</td>
+                        <td class="site-col">{{ s.time_start }}–{{ s.time_end }}</td>
+                        {% for d in days %}
+                        {% set req = requirements.get((d.date, s.id), 0) %}
+                        {% set taken = taken_counts.get((d.date, s.id), 0) %}
+                        {% set classes = "cell" %}
+                        {% if d.is_non_working %}{% set classes = classes + " weekend" %}{% endif %}
+                        {% if d.is_holiday %}{% set classes = classes + " holiday" %}{% endif %}
+                        {% if d.is_today %}{% set classes = classes + " today" %}{% endif %}
+                        {% set display = "" %}
+                        {% if req > 0 %}
+                            {% set diff = taken - req %}
+                            {% if diff <= -2 %}{% set classes = classes + " req-red" %}
+                            {% elif diff == -1 %}{% set classes = classes + " req-yellow" %}
+                            {% elif diff == 0 %}{% set classes = classes + " req-green" %}
+                            {% else %}{% set classes = classes + " req-blue" %}
+                            {% endif %}
+                            {% set display = taken ~ " из " ~ req %}
+                        {% elif taken > 0 %}
+                            {% set display = taken|string %}
+                        {% endif %}
+                        <td class="{{ classes }}">{{ display }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+
+                    {% if unique_all_names %}
+                    <tr class="totals-row totals-names">
+                        <td class="sticky-col" colspan="2"><strong>Итого по названиям</strong></td>
+                        {% for d in days %}<td class="cell"></td>{% endfor %}
+                    </tr>
+                    {% for name in unique_all_names %}
+                    <tr class="totals-row totals-names">
+                        <td class="sticky-col">{{ name }}</td>
+                        <td class="site-col"></td>
+                        {% for d in days %}
+                        {% set req = name_req_day.get((name, d.date), 0) %}
+                        {% set taken = name_taken_day.get((name, d.date), 0) %}
+                        {% set classes = "cell" %}
+                        {% if d.is_non_working %}{% set classes = classes + " weekend" %}{% endif %}
+                        {% if d.is_holiday %}{% set classes = classes + " holiday" %}{% endif %}
+                        {% if d.is_today %}{% set classes = classes + " today" %}{% endif %}
+                        {% if req > 0 %}
+                            {% set diff = taken - req %}
+                            {% if diff <= -2 %}{% set classes = classes + " req-red" %}
+                            {% elif diff == -1 %}{% set classes = classes + " req-yellow" %}
+                            {% elif diff == 0 %}{% set classes = classes + " req-green" %}
+                            {% else %}{% set classes = classes + " req-blue" %}
+                            {% endif %}
+                        {% endif %}
+                        <td class="{{ classes }}">{% if req > 0 %}{{ taken }} / {{ req }}{% elif taken > 0 %}{{ taken }}{% endif %}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </details>
+    {% endif %}
+</div>
+{% endblock %}

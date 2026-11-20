@@ -1,0 +1,57 @@
+﻿{% extends "base.html" %}
+{% block title %}Сводка — Медицинский кабинет{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-head">
+        <h2>Сводка на {{ month_label }}</h2>
+        <div class="month-nav">
+            <a href="{{ url_for('summary', month=prev_month) }}" class="month-nav__btn">←</a>
+            <form method="get" action="{{ url_for('summary') }}" class="month-nav__form">
+                <input type="month" name="month" value="{{ '%04d-%02d' % (year, month) }}"
+                       onchange="this.form.submit()">
+            </form>
+            <a href="{{ url_for('summary', month=next_month) }}" class="month-nav__btn">→</a>
+            <a href="{{ url_for('summary') }}" class="month-nav__today">Сегодня</a>
+        </div>
+    </div>
+
+    {% if users and shifts %}
+    <table class="table summary-table">
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Площадка</th>
+                {% for s in shifts %}
+                <th class="summary-shift-head">
+                    <div class="summary-shift-time">{{ s.time_start }}–{{ s.time_end }}</div>
+                </th>
+                {% endfor %}
+                <th class="summary-total-head">Всего часов</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            {% set udata = summary.get(u.id, {}) %}
+            <tr>
+                <td>{{ u.full_name or u.username }}</td>
+                <td>{{ u.site or "—" }}</td>
+                {% for s in shifts %}
+                {% set cnt = udata.get(s.id, 0) %}
+                <td class="summary-cell">
+                    {% if cnt %}<span class="summary-count">{{ cnt }}</span>{% else %}<span class="muted">—</span>{% endif %}
+                </td>
+                {% endfor %}
+                <td class="summary-total">{{ "%.1f"|format(user_hours.get(u.id, 0)) }} ч</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% elif not users %}
+    <p class="empty">Пока нет сотрудников.</p>
+    {% elif not shifts %}
+    <p class="empty">Пока нет смен.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,1422 @@
+﻿/* =====================  Base  ===================== */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1f2d3d;
+}
+
+/* =====================  Topbar  ===================== */
+.topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e3e8ee;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.brand {
+    font-weight: 700;
+    font-size: 18px;
+    color: #1a7f5a;
+    white-space: nowrap;
+}
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+}
+.tabs a {
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #475467;
+    font-weight: 500;
+    transition: background .15s, color .15s;
+}
+.tabs a:hover { background: #eef4ff; color: #1a7f5a; }
+.tabs a.active { background: #1a7f5a; color: #fff; }
+
+/* =====================  User menu (dropdown)  ===================== */
+.user-menu {
+    position: relative;
+    margin-left: auto;
+}
+.user-menu__trigger {
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2d3d;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+.user-menu__trigger:hover { background: #eef4ff; }
+.user-menu.open .user-menu__trigger {
+    background: #eef4ff;
+    border-color: #d6e2fb;
+}
+
+.user-menu__dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(20, 40, 60, .08);
+    padding: 6px;
+    display: none;
+    z-index: 20;
+}
+.user-menu.open .user-menu__dropdown { display: block; }
+
+.user-menu__dropdown a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #1f2d3d;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background .12s, color .12s;
+}
+.user-menu__dropdown a:hover { background: #eef4ff; color: #1a7f5a; }
+.user-menu__dropdown a.user-menu__logout { color: #9c1f1a; }
+.user-menu__dropdown a.user-menu__logout:hover { background: #fde2e1; color: #7a1712; }
+
+.user-menu__divider {
+    height: 1px;
+    background: #eef1f5;
+    margin: 4px 6px;
+}
+
+/* =====================  Main / Flash  ===================== */
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 24px;
+}
+main.main-wide {
+    max-width: none;
+    padding: 0 16px;
+}
+.flash {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+.flash-success { background: #e3f2e8; color: #176b3d; }
+.flash-danger  { background: #fde2e1; color: #9c1f1a; }
+.flash-warning { background: #fff3cd; color: #664d03; }
+
+/* =====================  Cards  ===================== */
+.card {
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 8px;
+    padding: 20px 24px;
+}
+.card.narrow {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 24px 28px;
+}
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.card-head h1,
+.card-head h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+/* =====================  Buttons  ===================== */
+.btn-primary {
+    display: inline-block;
+    padding: 9px 16px;
+    background: #1a7f5a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn-primary:hover { background: #146348; }
+
+.btn-secondary {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #eef1f5;
+    color: #1f2d3d;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn-secondary:hover { background: #e3e8ee; }
+
+.btn-edit {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: #eef4ff;
+    color: #1a4fa0;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    border: 1px solid #d6e2fb;
+}
+.btn-edit:hover { background: #dbe8ff; }
+
+.btn-danger {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: #fde2e1;
+    color: #9c1f1a;
+    border: 1px solid #f5b8b4;
+    font-weight: 500;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+}
+.btn-danger:hover { background: #f8cdca; }
+
+/* =====================  Inline form (delete in table)  ===================== */
+.inline-form {
+    display: inline-block;
+    margin-left: 6px;
+}
+
+/* =====================  Back link  ===================== */
+.back-link {
+    color: #475467;
+    text-decoration: none;
+    font-size: 14px;
+}
+.back-link:hover { color: #1a7f5a; }
+
+/* =====================  Tables  ===================== */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.table th,
+.table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef1f5;
+    vertical-align: middle;
+}
+.table thead th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475467;
+}
+.table tbody tr:last-child td { border-bottom: none; }
+.table .actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* =====================  Badges / statuses  ===================== */
+.role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.role-admin   { background: #fde2e1; color: #9c1f1a; }
+.role-manager { background: #fff1d6; color: #8a5a00; }
+.role-user    { background: #e3f2e8; color: #176b3d; }
+
+.status-active    { color: #176b3d; font-weight: 600; }
+.status-dismissed { color: #9c1f1a; font-weight: 600; }
+
+.restr {
+    display: inline-block;
+    background: #eef1f5;
+    color: #475467;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 12px;
+    margin: 1px 2px 1px 0;
+}
+.restr__time {
+    color: #98a2b3;
+    margin-left: 2px;
+}
+
+.muted { color: #98a2b3; }
+
+/* =====================  Forms  ===================== */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+}
+.form-grid.single { grid-template-columns: 1fr; }
+.form-grid .full { grid-column: 1 / -1; }
+
+.form-grid label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+}
+.form-grid input,
+.form-grid select {
+    margin-top: 4px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2d3d;
+    background: #fff;
+}
+.form-grid input:focus,
+.form-grid select:focus {
+    outline: none;
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 3px rgba(26, 127, 90, .15);
+}
+.hint {
+    font-size: 12px;
+    color: #98a2b3;
+    margin-top: 2px;
+    font-weight: 400;
+}
+.form-actions {
+    margin-top: 22px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* =====================  Group label in forms  ===================== */
+.group-label {
+    display: block;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+/* =====================  Checkbox group  ===================== */
+.restrictions-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    background: #fafbfc;
+}
+.restrictions-box label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    color: #1f2d3d;
+    margin: 0;
+    padding: 4px 2px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.restrictions-box label:hover { background: #eef4ff; }
+.restrictions-box label.restriction-item input[type="checkbox"] {
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+/* =====================  Time range (shift form)  ===================== */
+.time-range {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    background: #fafbfc;
+}
+.time-field {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+    flex: 1;
+}
+.time-field input {
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2d3d;
+    background: #fff;
+}
+.time-field input:focus {
+    outline: none;
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 3px rgba(26, 127, 90, .15);
+}
+.time-sep {
+    padding-bottom: 9px;
+    color: #667085;
+    font-weight: 600;
+}
+
+/* =====================  Login page  ===================== */
+.login-card {
+    max-width: 380px;
+    margin: 60px auto;
+}
+.login-card h2 { margin-top: 0; }
+.login-card label {
+    display: block;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+.login-card label input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2d3d;
+}
+.login-card label input:focus {
+    outline: none;
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 3px rgba(26, 127, 90, .15);
+}
+.login-card .btn-primary {
+    width: 100%;
+    padding: 10px;
+    margin-top: 4px;
+}
+
+/* =====================  Profile page  ===================== */
+.section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #667085;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 24px 0 12px;
+}
+.section-title:first-of-type { margin-top: 0; }
+
+.profile-narrow {
+    max-width: 640px;
+    margin-bottom: 24px;
+}
+
+.info-list {
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.info-list .row {
+    display: flex;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eef1f5;
+    font-size: 14px;
+}
+.info-list .row:last-child { border-bottom: none; }
+.info-list .row .label {
+    width: 140px;
+    color: #667085;
+    font-weight: 500;
+}
+.info-list .row .value {
+    color: #1f2d3d;
+}
+
+/* =====================  Empty state  ===================== */
+.empty {
+    color: #667085;
+    font-style: italic;
+    padding: 12px 0;
+}
+
+/* =====================  Month navigation  ===================== */
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.month-nav__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #eef1f5;
+    color: #1f2d3d;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background .15s;
+}
+.month-nav__btn:hover { background: #e3e8ee; }
+.month-nav__form input[type="month"] {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2d3d;
+    background: #fff;
+    cursor: pointer;
+}
+.month-nav__form input[type="month"]:focus {
+    outline: none;
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 3px rgba(26, 127, 90, .15);
+}
+.month-nav__today {
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #eef4ff;
+    color: #1a4fa0;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #d6e2fb;
+}
+.month-nav__today:hover { background: #dbe8ff; }
+
+/* =====================  Timesheet table  ===================== */
+.timesheet-wrap {
+    overflow-x: auto;
+    margin-top: 8px;
+}
+.timesheet {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    min-width: 100%;
+}
+.timesheet th,
+.timesheet td {
+    border-right: 1px solid #eef1f5;
+    border-bottom: 1px solid #eef1f5;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+    background: #fff;
+}
+.timesheet thead th {
+    border-top: 1px solid #eef1f5;
+    background: #f8fafc;
+    color: #475467;
+    font-weight: 600;
+    padding: 6px 4px;
+}
+
+/* --- Дни --- */
+.timesheet .day-col {
+    min-width: 90px;
+    width: 90px;
+}
+.timesheet .day-num { font-size: 12px; font-weight: 600; }
+.timesheet .day-wd  { font-size: 10px; color: #98a2b3; font-weight: 500; }
+
+/* Делаем шапку липкой при прокрутке вниз */
+.timesheet thead th {
+    position: sticky;
+    top: 60px; /* Высота топбара, чтобы шапка не залезала под неё */
+    z-index: 10;
+}
+
+/* Выходные и праздники */
+.timesheet thead th.weekend,
+.timesheet thead th.holiday { background: #fbecec; color: #9c1f1a; }
+.timesheet thead th.today   { background: #e3f2e8; color: #176b3d; }
+
+/* Липкие колонки слева */
+.timesheet .sticky-col {
+    position: sticky;
+    left: 0;
+    width: 200px;
+    min-width: 200px;
+    max-width: 200px;
+    background: #fff;
+    text-align: left;
+    padding-left: 12px;
+    font-weight: 500;
+    color: #1f2d3d;
+    z-index: 3;
+}
+.timesheet thead .sticky-col {
+    background: #f8fafc;
+    z-index: 12; /* Выше остальных ячеек шапки */
+    font-weight: 600;
+    color: #475467;
+}
+
+.timesheet .site-col {
+    position: sticky;
+    left: 200px;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    background: #fff;
+    text-align: left;
+    color: #667085;
+    padding-left: 12px;
+    z-index: 2;
+}
+.timesheet thead .site-col {
+    background: #f8fafc;
+    z-index: 11; /* Выше остальных ячеек шапки */
+    font-weight: 600;
+    color: #475467;
+}
+
+/* --- Липкие колонки слева --- */
+.timesheet .sticky-col {
+    position: sticky;
+    left: 0;
+    width: 200px;
+    min-width: 200px;
+    max-width: 200px;
+    background: #fff;
+    text-align: left;
+    padding-left: 12px;
+    font-weight: 500;
+    color: #1f2d3d;
+    z-index: 3;
+}
+.timesheet thead .sticky-col {
+    background: #f8fafc;
+    z-index: 5;
+    font-weight: 600;
+    color: #475467;
+}
+
+.timesheet .site-col {
+    position: sticky;
+    left: 200px;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    background: #fff;
+    text-align: left;
+    color: #667085;
+    padding-left: 12px;
+    z-index: 2;
+}
+.timesheet thead .site-col {
+    background: #f8fafc;
+    z-index: 4;
+    font-weight: 600;
+    color: #475467;
+}
+
+/* --- Ячейка --- */
+.timesheet .cell {
+    min-width: 90px;
+    padding: 3px 4px;
+    vertical-align: top;
+}
+.timesheet td.weekend,
+.timesheet td.holiday { background: #fdf5f5; }
+.timesheet td.today   { background: #f0f9f4; }
+
+/* --- other rows: бейджи --- */
+.shift-badge {
+    display: block;
+    padding: 2px 5px;
+    background: #e3f2e8;
+    color: #176b3d;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    margin: 1px 0;
+    text-align: left;
+    overflow: hidden;
+}
+.shift-badge__name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+.shift-badge__time {
+    display: block;
+    font-size: 9px;
+    color: #4a8a68;
+    white-space: nowrap;
+}
+
+/* =====================  Shifts picker (my-shifts page)  ===================== */
+.shifts-picker .shift-cell {
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+    padding: 6px 12px;
+}
+.shifts-picker .shift-cell__name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f2d3d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.shifts-picker .shift-cell__time {
+    font-size: 10px;
+    color: #98a2b3;
+    margin-top: 1px;
+}
+
+.shifts-picker .sticky-col {
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+}
+
+.shifts-picker .pick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 2px 0;
+    min-height: 24px;
+}
+.shifts-picker .pick input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #1a7f5a;
+}
+
+/* =====================  Заблокированные (прошедшие) дни  ===================== */
+.timesheet th.past,
+.timesheet td.past {
+    background: #f3f4f6;
+    color: #98a2b3;
+}
+.timesheet thead th.past {
+    background: #eceef1;
+    color: #98a2b3;
+}
+.timesheet .sticky-col.past {
+    background: #f3f4f6;
+}
+.shifts-picker .pick--disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+.shifts-picker .pick--disabled input[type="checkbox"] {
+    cursor: not-allowed;
+}
+
+/* =====================  Печать  ===================== */
+@media print {
+    .topbar,
+    .month-nav,
+    .flash,
+    .card-head,
+    .form-actions {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+    }
+    main,
+    main.main-wide {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+    .card {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        background: #fff;
+    }
+    .timesheet-wrap {
+        overflow: visible !important;
+    }
+    .timesheet .sticky-col,
+    .timesheet .site-col {
+        position: static !important;
+        box-shadow: none !important;
+    }
+    .timesheet {
+        font-size: 9px;
+    }
+    .timesheet .day-col {
+        min-width: 22px;
+        width: 22px;
+    }
+    .shift-badge {
+        font-size: 8px;
+        padding: 1px 2px;
+    }
+    .shift-badge__time {
+        font-size: 7px;
+    }
+    .timesheet .sticky-col {
+        width: 130px;
+        min-width: 130px;
+        max-width: 130px;
+    }
+    .timesheet .site-col {
+        width: 90px;
+        min-width: 90px;
+        max-width: 90px;
+    }
+}
+
+/* =====================  Кнопка "Изменить" в табеле  ===================== */
+.emp-name {
+    margin-bottom: 2px;
+}
+.btn-mini {
+    display: inline-block;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 500;
+    border-radius: 3px;
+    background: #eef4ff;
+    color: #1a4fa0;
+    text-decoration: none;
+    border: 1px solid #d6e2fb;
+    transition: background .12s;
+}
+.btn-mini:hover { background: #dbe8ff; }
+
+/* =====================  Потребность в людях  ===================== */
+.req-section {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    background: #fafbfc;
+}
+.req-section > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #1f2d3d;
+    padding: 4px 0;
+    user-select: none;
+}
+.req-section[open] > summary {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+}
+.req-input {
+    width: 100%;
+    max-width: 48px;
+    padding: 3px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: inherit;
+    text-align: center;
+    background: #fff;
+}
+.req-input:focus {
+    outline: none;
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 2px rgba(26, 127, 90, .15);
+}
+.req-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* =====================  Сводка  ===================== */
+.summary-table th {
+    white-space: nowrap;
+}
+.summary-shift-head {
+    min-width: 110px;
+}
+.summary-shift-name {
+    font-weight: 600;
+    color: #1f2d3d;
+}
+.summary-shift-time {
+    font-size: 11px;
+    color: #98a2b3;
+    font-weight: 400;
+    margin-top: 2px;
+}
+.summary-cell {
+    text-align: center;
+}
+.summary-count {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #e3f2e8;
+    color: #176b3d;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+}
+.summary-total-head {
+    font-weight: 600;
+    color: #475467;
+    text-align: right;
+}
+.summary-total {
+    font-weight: 700;
+    color: #1a7f5a;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* =====================  Логи  ===================== */
+.logs-table {
+    font-size: 13px;
+}
+.logs-table td {
+    vertical-align: middle;
+}
+.log-action {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.log-action--took      { background: #e3f2e8; color: #176b3d; }
+.log-action--assigned  { background: #eef4ff; color: #1a4fa0; }
+.log-action--refused   { background: #fff1d6; color: #8a5a00; }
+.log-action--cancelled { background: #fde2e1; color: #9c1f1a; }
+
+/* =====================  Requirements colors (read-only)  ===================== */
+.timesheet td.req-red    { background: #fde2e1; color: #9c1f1a; font-weight: 600; }
+.timesheet td.req-yellow { background: #fff3cd; color: #664d03; font-weight: 600; }
+.timesheet td.req-green  { background: #e3f2e8; color: #176b3d; font-weight: 600; }
+.timesheet td.req-blue   { background: #dbe8ff; color: #1a4fa0; font-weight: 600; }
+
+/* =====================  Shortage mark (!)  ===================== */
+.shortage-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #fde2e1;
+    color: #9c1f1a;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+    user-select: none;
+}
+
+/* =====================  Requirement cell (editable)  ===================== */
+.req-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.req-taken {
+    font-size: 9px;
+    color: #1f2d3d;
+    font-weight: 600;
+    white-space: nowrap;
+}
+/* Поле ввода остаётся белым — чтобы было хорошо видно значение */
+.timesheet td.req-red    .req-input,
+.timesheet td.req-yellow .req-input,
+.timesheet td.req-green  .req-input,
+.timesheet td.req-blue   .req-input {
+    background: #fff;
+    border-color: #cbd5e1;
+}
+
+/* =====================  Toolbar (filters + download)  ===================== */
+.toolbar {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.filters-form {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    background: #fafbfc;
+    flex: 1 1 auto;
+}
+.filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+}
+.filter-item select {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+}
+.filter-shifts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-shifts__label {
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+}
+.filter-shift {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #1f2d3d;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #e3e8ee;
+    background: #fff;
+    user-select: none;
+}
+.filter-shift:hover { background: #eef4ff; }
+.filter-shift input[type="checkbox"] { margin: 0; }
+
+/* =====================  Totals block  ===================== */
+.totals-block {
+    margin: 20px 0;
+    padding: 12px 16px;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    background: #fafbfc;
+}
+.totals-block h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: #1f2d3d;
+}
+.totals-table {
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 260px;
+}
+.totals-table th,
+.totals-table td {
+    padding: 6px 12px;
+    border-bottom: 1px solid #eef1f5;
+    text-align: left;
+}
+.totals-table thead th {
+    background: #f8fafc;
+    color: #475467;
+    font-weight: 600;
+}
+.totals-table .totals-total td {
+    font-weight: 700;
+    color: #1a7f5a;
+    border-top: 2px solid #eef1f5;
+    border-bottom: none;
+}
+
+/* =====================  Employee actions in timetable  ===================== */
+.emp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 2px;
+}
+
+/* =====================  Day list (profile)  ===================== */
+.day-list th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475467;
+}
+.day-list tr.day-weekend td { background: #fdf5f5; }
+.day-list tr.day-today td   { background: #f0f9f4; font-weight: 500; }
+.day-list-total {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: #1a7f5a;
+}
+.shift-time {
+    display: inline-block;
+    background: #e3f2e8;
+    color: #176b3d;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 1px 3px 1px 0;
+}
+
+/* =====================  Shift filter (dropdown)  ===================== */
+.shift-filter {
+    position: relative;
+    display: inline-block;
+}
+.shift-filter > summary {
+    list-style: none;
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    color: #475467;
+    font-weight: 500;
+    user-select: none;
+}
+.shift-filter > summary::-webkit-details-marker { display: none; }
+.shift-filter[open] > summary { border-color: #1a7f5a; }
+.shift-filter__body {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 30;
+    min-width: 220px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(20, 40, 60, .1);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.shift-filter__actions {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eef1f5;
+    margin-bottom: 4px;
+}
+
+/* =====================  Total column in timesheet  ===================== */
+.timesheet .total-col {
+    width: 60px;
+    min-width: 60px;
+    text-align: center;
+    font-weight: 600;
+    color: #1f2d3d;
+    background: #f8fafc;
+}
+
+/* =====================  Totals rows (последние строки таблицы)  ===================== */
+.timesheet .totals-row td {
+    background: #fafbfc;
+    font-weight: 500;
+    color: #475467;
+    border-bottom: 1px solid #eef1f5;
+}
+.timesheet .totals-row.totals-grand td {
+    background: #f0f9f4;
+    font-weight: 700;
+    color: #1a7f5a;
+    border-top: 2px solid #d1e7dd;
+}
+
+/* =====================  Итоговая строка (одна)  ===================== */
+.timesheet .totals-cell {
+    vertical-align: top;
+}
+.timesheet .total-item {
+    font-size: 9px;
+    color: #176b3d;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: left;
+}
+
+/* =====================  Banner: editing someone else's shifts  ===================== */
+.target-banner {
+    background: #fff1d6;
+    color: #8a5a00;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    border: 1px solid #ffe4a3;
+    font-size: 14px;
+    font-weight: 500;
+}
+.target-banner strong {
+    color: #664d03;
+}
+
+/* =====================  Итого по названиям (в таблицах)  ===================== */
+.timesheet .total-item--name {
+    color: #1a4fa0;
+}
+.timesheet .totals-names td {
+    background: #f4f6fa;
+    border-top: 1px solid #eef1f5;
+}
+.timesheet .totals-names .sticky-col {
+    background: #f4f6fa;
+}
+.timesheet .totals-names .site-col {
+    background: #f4f6fa;
+}
+
+/* =====================  Card actions (кнопки в шапке карточки)  ===================== */
+.card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* =====================  Header actions (user + notifications)  ===================== */
+.header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.user-menu { position: relative; }  /* убираем margin-left: auto, он теперь у .header-actions */
+
+/* =====================  Notifications  ===================== */
+.notif-wrap { position: relative; }
+.notif-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: 1px solid #e3e8ee;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background .15s;
+}
+.notif-btn:hover { background: #eef4ff; }
+.notif-wrap.has-pending .notif-btn { border-color: #f5b8b4; }
+.notif-wrap.open .notif-btn { background: #eef4ff; }
+.notif-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background: #e74c3c;
+    color: #fff;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 380px;
+    max-height: 500px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(20, 40, 60, .08);
+    padding: 8px;
+    display: none;
+    z-index: 30;
+}
+.notif-wrap.open .notif-dropdown { display: block; }
+
+.notif-header {
+    padding: 6px 10px 10px;
+    font-weight: 600;
+    color: #1f2d3d;
+    border-bottom: 1px solid #eef1f5;
+    margin-bottom: 6px;
+}
+.notif-empty {
+    padding: 16px;
+    text-align: center;
+    color: #98a2b3;
+    font-style: italic;
+    margin: 0;
+}
+.notif-list { display: flex; flex-direction: column; gap: 6px; }
+.notif-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fafbfc;
+    border-left: 3px solid #cbd5e1;
+}
+.notif-item--shift { border-left-color: #ff83fa; background: #ffeefc; }
+.notif-item--change { border-left-color: #e6c200; background: #fffbe6; }
+
+.notif-item__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+.notif-item__body {
+    font-size: 12px;
+    color: #475467;
+    margin-bottom: 6px;
+}
+.notif-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.notif-type--shift { background: #ff83fa; color: #fff; }
+.notif-type--change { background: #e6c200; color: #fff; }
+.notif-action-label { color: #1f2d3d; font-weight: 500; }
+
+.notif-item__actions {
+    display: flex;
+    gap: 6px;
+}
+.btn-approve {
+    background: #e3f2e8 !important; color: #176b3d !important;
+    border: 1px solid #a9d6b8 !important;
+}
+.btn-approve:hover { background: #c9e8d4 !important; }
+.btn-reject {
+    background: #fde2e1 !important; color: #9c1f1a !important;
+    border: 1px solid #f5b8b4 !important;
+}
+.btn-reject:hover { background: #f8cdca !important; }
+
+/* =====================  Request indicators in my-shifts  ===================== */
+.timesheet td.req-shift { background: #ffe4ec !important; }
+.timesheet td.req-change { background: #fff5b1 !important; }
+.pending-mark {
+    display: inline-block;
+    margin-left: 3px;
+    font-size: 11px;
+    color: #9c1f1a;
+    cursor: help;
+}
+.hint--info {
+    padding: 10px 14px;
+    background: #eef4ff;
+    color: #1a4fa0;
+    border: 1px solid #d6e2fb;
+    border-radius: 6px;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =====================  Badges for pending requests in profile  ===================== */
+.req-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.req-badge--shift { background: #ffe4ec; color: #9c1f1a; }
+.req-badge--change { background: #fff5b1; color: #664d03; }
+.pending-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fde2e1;
+    color: #9c1f1a;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* =====================  Color picker in employee form  ===================== */
+.color-picker {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+.color-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+.color-option input[type="radio"] { display: none; }
+.color-swatch {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 2px solid #cbd5e1;
+    transition: all .15s;
+}
+.color-swatch.none {
+    background: repeating-linear-gradient(45deg, #e3e8ee, #e3e8ee 4px, #fafbfc 4px, #fafbfc 8px);
+}
+.color-option input[type="radio"]:checked + .color-swatch {
+    border-color: #1a7f5a;
+    box-shadow: 0 0 0 3px rgba(26, 127, 90, .25);
+}
+
+/* =====================  Timesheet: color marker for row  ===================== */
+.timesheet .sticky-col.color-marked {
+    font-weight: 600;
+}

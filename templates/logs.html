@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+{% block title %}Логи — Медицинский кабинет{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-head">
+        <h2>Логи изменений смен ({{ logs|length }})</h2>
+        <a href="{{ url_for('logs_export') }}" class="btn-primary">Скачать XLSX</a>
+    </div>
+
+    {% if logs %}
+    <table class="table logs-table">
+        <thead>
+            <tr>
+                <th>Кто</th>
+                <th>Кому</th>
+                <th>Действие</th>
+                <th>Дата смены</th>
+                <th>Смена</th>
+                <th>Когда</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.actor_login }}</td>
+                <td>{{ log.target_login }}</td>
+                <td>
+                    <span class="log-action log-action--{{ log.action }}">
+                        {{ log.action_label }}
+                    </span>
+                </td>
+                <td>{{ log.work_date }}</td>
+                <td>{{ log.time_start }}–{{ log.time_end }}</td>
+                <td class="muted">{{ log.created_at_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Логов пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

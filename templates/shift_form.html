@@ -1,0 +1,51 @@
+﻿{% extends "base.html" %}
+{% block title %}
+{% if mode == "new" %}Новая смена{% else %}Редактирование смены{% endif %}
+— Медицинский кабинет
+{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+    <div class="card-head">
+        <h2>
+            {% if mode == "new" %}Новая смена{% else %}Редактирование: {{ shift.name }}{% endif %}
+        </h2>
+        <a href="{{ url_for('shifts') }}" class="back-link">← К списку</a>
+    </div>
+
+    <form method="post" autocomplete="off">
+        <div class="form-grid single">
+            <label>Название
+                <input name="name" value="{{ form.name }}" required placeholder="Например: Дневная">
+            </label>
+
+            <div class="full">
+                <label class="group-label">Временной промежуток</label>
+                <div class="time-range">
+                    <label class="time-field">Начало
+                        <input type="time" name="time_start" value="{{ form.time_start }}" required>
+                    </label>
+                    <span class="time-sep">—</span>
+                    <label class="time-field">Окончание
+                        <input type="time" name="time_end" value="{{ form.time_end }}" required>
+                    </label>
+                </div>
+            </div>
+
+            <div class="full">
+                <label style="display:flex; flex-direction:row; align-items:center; gap:8px; font-size:14px; color:#1f2d3d; font-weight:500; cursor:pointer; margin-top:15px;">
+                    <input type="checkbox" name="hide_in_summary" value="1" {% if form.hide_in_summary %}checked{% endif %} style="width:16px; height:16px; margin:0;">
+                    Скрыть из сводки
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                {% if mode == "new" %}Создать{% else %}Сохранить{% endif %}
+            </button>
+            <a href="{{ url_for('shifts') }}" class="btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

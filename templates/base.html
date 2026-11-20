@@ -1,0 +1,161 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Медицинский кабинет{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/favicon.ico">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">Медицинский кабинет</div>
+
+    {% if current_user.is_authenticated %}
+    <nav class="tabs">
+        <a href="{{ url_for('timesheet') }}"
+           class="{% if active == 'timesheet' %}active{% endif %}">Табель</a>
+
+        {% if current_user.can_view_employees %}
+        <a href="{{ url_for('employees') }}"
+           class="{% if active == 'employees' %}active{% endif %}">Сотрудники</a>
+        <a href="{{ url_for('shifts') }}"
+           class="{% if active == 'shifts' %}active{% endif %}">Смены</a>
+        {% endif %}
+
+        {% if current_user.can_view_summary %}
+        <a href="{{ url_for('summary') }}"
+           class="{% if active == 'summary' %}active{% endif %}">Сводка</a>
+        {% endif %}
+
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('logs') }}"
+           class="{% if active == 'logs' %}active{% endif %}">Логи</a>
+        {% endif %}
+    </nav>
+
+    <div class="header-actions">
+        <div class="user-menu" id="userMenu">
+            <button type="button" class="user-menu__trigger" id="userMenuTrigger"
+                    aria-haspopup="true" aria-expanded="false">
+                <span>{{ current_user.full_name or current_user.username }}</span>
+            </button>
+            <div class="user-menu__dropdown" id="userMenuDropdown" role="menu">
+                <a href="{{ url_for('profile') }}" role="menuitem">Личный кабинет</a>
+                {% if not current_user.is_observer %}
+                <a href="{{ url_for('my_shifts') }}" role="menuitem">Выбрать смену</a>
+                {% endif %}
+                <div class="user-menu__divider"></div>
+                <a href="{{ url_for('logout') }}" class="user-menu__logout" role="menuitem">Выйти</a>
+            </div>
+        </div>
+
+        {% if current_user.can_view_employees %}
+        <div class="notif-wrap{% if pending_count > 0 %} has-pending{% endif %}" id="notifWrap">
+            <button type="button" class="notif-btn" id="notifBtn"
+                    aria-haspopup="true" aria-expanded="false"
+                    title="Запросы сотрудников">
+                <span class="notif-icon">🔔</span>
+                {% if pending_count > 0 %}
+                <span class="notif-badge">{{ pending_count }}</span>
+                {% endif %}
+            </button>
+
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">Запросы на рассмотрение ({{ pending_count }})</div>
+                {% if pending_requests %}
+                <div class="notif-list">
+                    {% for r in pending_requests %}
+                    <div class="notif-item notif-item--{{ r.request_type }}">
+                        <div class="notif-item__top">
+                            <strong>{{ r.user_full_name or r.user_login }}</strong>
+                            <span class="notif-type notif-type--{{ r.request_type }}">
+                                {% if r.request_type == 'shift' %}Запрос на смену
+                                {% else %}Запрос на изменение{% endif %}
+                            </span>
+                        </div>
+                        <div class="notif-item__body">
+                            {{ r.work_date }} · {{ r.time_start }}–{{ r.time_end }}
+                            · <span class="notif-action-label">{{ 'добавить' if r.action == 'add' else 'убрать' }}</span>
+                        </div>
+                        <div class="notif-item__actions">
+                            <form method="post" action="{{ url_for('approve_request', request_id=r.id) }}">
+                                <button type="submit" class="btn-mini btn-approve">Подтвердить</button>
+                            </form>
+                            <form method="post" action="{{ url_for('reject_request', request_id=r.id) }}">
+                                <button type="submit" class="btn-mini btn-reject">Отклонить</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="notif-empty">Нет активных запросов</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</header>
+
+<main class="{% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+    (function () {
+        const userWrap = document.getElementById("userMenu");
+        const userTrigger = document.getElementById("userMenuTrigger");
+        if (userWrap && userTrigger) {
+            userTrigger.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const open = userWrap.classList.toggle("open");
+                userTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+                const notif = document.getElementById("notifWrap");
+                if (notif) notif.classList.remove("open");
+            });
+            document.addEventListener("click", function () {
+                userWrap.classList.remove("open");
+                userTrigger.setAttribute("aria-expanded", "false");
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                    userWrap.classList.remove("open");
+                    userTrigger.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
+
+        const notifWrap = document.getElementById("notifWrap");
+        const notifBtn = document.getElementById("notifBtn");
+        if (notifWrap && notifBtn) {
+            notifWrap.addEventListener("click", function (e) { e.stopPropagation(); });
+            notifBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const open = notifWrap.classList.toggle("open");
+                notifBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                if (userWrap) userWrap.classList.remove("open");
+            });
+            document.addEventListener("click", function () {
+                notifWrap.classList.remove("open");
+                notifBtn.setAttribute("aria-expanded", "false");
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                    notifWrap.classList.remove("open");
+                    notifBtn.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

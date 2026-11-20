@@ -1,0 +1,148 @@
+﻿{% extends "base.html" %}
+{% block title %}
+{% if is_self %}Личный кабинет{% else %}ЛК: {{ target_user.full_name or target_user.username }}{% endif %}
+— Медицинский кабинет
+{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-head">
+        <h2>{% if is_self %}Личный кабинет{% else %}Личный кабинет: {{ target_user.full_name or target_user.username }}{% endif %}</h2>
+        {% if is_self %}
+        <a href="{{ url_for('profile_export', month='%04d-%02d' % (year, month)) }}" class="btn-primary">Скачать XLSX</a>
+        {% else %}
+        <a href="{{ url_for('employee_profile_export', user_id=target_user.id, month='%04d-%02d' % (year, month)) }}" class="btn-primary">Скачать XLSX</a>
+        {% endif %}
+    </div>
+
+    <div class="profile-narrow">
+        <h3 class="section-title">Данные</h3>
+        <div class="info-list">
+            <div class="row"><span class="label">Логин</span><span class="value">{{ target_user.username }}</span></div>
+            <div class="row"><span class="label">ФИО</span><span class="value">{{ target_user.full_name or "—" }}</span></div>
+        </div>
+
+        {% if is_self %}
+        <h3 class="section-title">Смена пароля</h3>
+        <form method="post" autocomplete="off">
+            <input type="hidden" name="month" value="{{ '%04d-%02d' % (year, month) }}">
+            <div class="form-grid single">
+                <label>Текущий пароль<input type="password" name="current_password" required autocomplete="current-password"></label>
+                <label>Новый пароль<input type="password" name="new_password" required autocomplete="new-password"></label>
+                <label>Повторите новый пароль<input type="password" name="confirm_password" required autocomplete="new-password"></label>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn-primary">Сменить пароль</button></div>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="card-head" style="margin-top:24px;">
+        <h3 class="section-title" style="margin:0;">Период: {{ month_label }}</h3>
+        <div class="month-nav">
+            {% if is_self %}
+            <a href="{{ url_for('profile', month=prev_month) }}" class="month-nav__btn">←</a>
+            <form method="get" action="{{ url_for('profile') }}" class="month-nav__form">
+                <input type="month" name="month" value="{{ '%04d-%02d' % (year, month) }}" onchange="this.form.submit()">
+            </form>
+            <a href="{{ url_for('profile', month=next_month) }}" class="month-nav__btn">→</a>
+            <a href="{{ url_for('profile') }}" class="month-nav__today">Сегодня</a>
+            {% else %}
+            <a href="{{ url_for('employee_profile', user_id=target_user.id, month=prev_month) }}" class="month-nav__btn">←</a>
+            <form method="get" action="{{ url_for('employee_profile', user_id=target_user.id) }}" class="month-nav__form">
+                <input type="month" name="month" value="{{ '%04d-%02d' % (year, month) }}" onchange="this.form.submit()">
+            </form>
+            <a href="{{ url_for('employee_profile', user_id=target_user.id, month=next_month) }}" class="month-nav__btn">→</a>
+            <a href="{{ url_for('employee_profile', user_id=target_user.id) }}" class="month-nav__today">Сегодня</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not current_user.is_observer %}
+    <h3 class="section-title">Мои запросы</h3>
+    {% if my_pending %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Смена</th>
+                <th>Тип</th>
+                <th>Действие</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in my_pending %}
+            <tr>
+                <td>{{ r.work_date }}</td>
+                <td>{{ r.time_start }}–{{ r.time_end }}</td>
+                <td>
+                    <span class="req-badge req-badge--{{ r.request_type }}">
+                        {{ "Запрос на смену" if r.request_type == "shift" else "Запрос на изменение" }}
+                    </span>
+                </td>
+                <td>{{ "Добавить" if r.action == "add" else "Убрать" }}</td>
+                <td><span class="pending-badge">⏳ Ожидает</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Нет активных запросов.</p>
+    {% endif %}
+    {% endif %}
+
+    <h3 class="section-title">Смены по дням</h3>
+    {% if shifts %}
+    {% set total_shifts = namespace(v=0) %}
+    <table class="table day-list">
+        <thead><tr><th style="width:100px;">Дата</th><th style="width:60px;">День</th><th>Смены</th></tr></thead>
+        <tbody>
+            {% for d in days %}
+            {% set entry = my_entries.get(d.date) %}
+            <tr class="{% if d.is_weekend %}day-weekend{% endif %}{% if d.is_today %} day-today{% endif %}">
+                <td>{{ '%02d.%02d' % (d.day, month) }}</td>
+                <td>{{ d.weekday }}</td>
+                <td>
+                    {% if entry %}
+                        {% for sid in entry %}
+                            {% if sid in shifts_by_id %}
+                                {% set s = shifts_by_id[sid] %}
+                                <span class="shift-time">{{ s.time_start }}–{{ s.time_end }}</span>
+                                {% set total_shifts.v = total_shifts.v + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <span class="muted">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="day-list-total"><strong>Всего смен: {{ total_shifts.v }}</strong></p>
+    {% else %}
+    <p class="muted">Смены ещё не заведены.</p>
+    {% endif %}
+
+    {% if not current_user.is_observer %}
+    <h3 class="section-title">Сводка по сменам</h3>
+    {% if shifts %}
+    <table class="table summary-table">
+        <thead><tr><th>Смена</th><th>Количество</th></tr></thead>
+        <tbody>
+            {% for s in shifts %}
+            {% set cnt = my_summary.get(s.id, 0) %}
+            <tr>
+                <td>{{ s.time_start }}–{{ s.time_end }}</td>
+                <td>{% if cnt %}<strong>{{ cnt }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Смены ещё не заведены.</p>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+﻿{% extends "base.html" %}
+{% block title %}
+{% if mode == "new" %}Новый сотрудник{% else %}Редактирование сотрудника{% endif %}
+— Медицинский кабинет
+{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+    <div class="card-head">
+        <h2>
+            {% if mode == "new" %}Новый сотрудник{% else %}Редактирование: {{ user.full_name }}{% endif %}
+        </h2>
+        <a href="{{ url_for('employees') }}" class="back-link">← К списку</a>
+    </div>
+
+    <form method="post" autocomplete="off">
+        <div class="form-grid">
+            <label>ФИО
+                <input name="full_name" value="{{ form.full_name }}" required>
+            </label>
+            <label>Должность
+                <input name="position" value="{{ form.position or '' }}">
+            </label>
+
+            <label>Площадка
+                <select name="site">
+                    <option value="" {% if not form.site %}selected{% endif %}>— не указано —</option>
+                    {% for s in SITES %}
+                        <option value="{{ s }}" {% if form.site == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Роль
+                {% if allowed_roles|length == 1 %}
+                    <select disabled>
+                        {% for code, label in ROLES %}
+                            {% if code == allowed_roles[0] %}<option selected>{{ label }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" name="role" value="{{ allowed_roles[0] }}">
+                    <span class="hint">Роль нельзя изменить</span>
+                {% else %}
+                    <select name="role">
+                        {% for code, label in ROLES %}
+                            {% if code in allowed_roles %}
+                                <option value="{{ code }}" {% if form.role == code %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                {% endif %}
+            </label>
+
+            <label>Логин
+                <input name="username" value="{{ form.username }}" required>
+            </label>
+
+            <label>
+                Пароль
+                {% if mode == "new" %}
+                    <input type="password" name="password" required>
+                {% else %}
+                    <input type="password" name="password" placeholder="оставьте пустым, чтобы не менять">
+                    <span class="hint">Пусто — пароль не меняется</span>
+                {% endif %}
+            </label>
+
+            <label>Дата приёма
+                <input type="date" name="hire_date" value="{{ form.hire_date or '' }}">
+            </label>
+            <label>Дата увольнения
+                <input type="date" name="dismissal_date" value="{{ form.dismissal_date or '' }}">
+            </label>
+
+            <div class="full">
+                <label class="group-label">Цветовая метка (только в табеле)</label>
+                <div class="color-picker">
+                    <label class="color-option">
+                        <input type="radio" name="color_label" value=""
+                               {% if not form.color_label %}checked{% endif %}>
+                        <span class="color-swatch none" title="Нет метки"></span>
+                    </label>
+                    {% for code in COLOR_LABELS %}
+                    <label class="color-option">
+                        <input type="radio" name="color_label" value="{{ code }}"
+                               {% if form.color_label == code %}checked{% endif %}>
+                        <span class="color-swatch" style="background: #{{ code }};" title="#{{ code }}"></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if current_user.can_view_employees %}
+            <div class="full">
+                <label style="display:flex; flex-direction:row; align-items:center; gap:8px; font-size:14px; color:#1f2d3d; font-weight:500; cursor:pointer; margin-top:10px;">
+                    <input type="checkbox" name="is_hidden" value="1" {% if form.is_hidden %}checked{% endif %} style="width:16px; height:16px; margin:0;">
+                    Скрыть из списков
+                </label>
+            </div>
+            {% endif %}
+
+            <div class="full">
+                <label class="group-label">Ограничения по сменам</label>
+                <div class="restrictions-box">
+                    {% if shifts %}
+                        {% for s in shifts %}
+                        <label class="restriction-item">
+                            <input type="checkbox" name="shift_restrictions" value="{{ s.id }}"
+                                   {% if s.id|string in form.shift_restrictions %}checked{% endif %}>
+                            <span>{{ s.time_start }}–{{ s.time_end }}</span>
+                        </label>
+                        {% endfor %}
+                    {% else %}
+                        <span class="muted">Смены ещё не заведены.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                {% if mode == "new" %}Создать{% else %}Сохранить{% endif %}
+            </button>
+            <a href="{{ url_for('employees') }}" class="btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
