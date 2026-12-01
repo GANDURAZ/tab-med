@@ -1,4 +1,4 @@
-﻿import calendar
+import calendar
 import os
 from datetime import date, datetime
 from io import BytesIO
