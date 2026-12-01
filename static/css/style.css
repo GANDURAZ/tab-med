@@ -1,4 +1,4 @@
-﻿/* =====================  Base  ===================== */
+/* =====================  Base  ===================== */
 * { box-sizing: border-box; }
 
 body {
@@ -559,10 +559,18 @@ main.main-wide {
 .timesheet .day-num { font-size: 12px; font-weight: 600; }
 .timesheet .day-wd  { font-size: 10px; color: #98a2b3; font-weight: 500; }
 
-/* Делаем шапку липкой при прокрутке вниз */
+/* Делаем шапку липкой при прокрутке вниз.
+   Прокрутка идёт внутри .timesheet-wrap (у него задан overflow), поэтому
+   position:sticky на th привязывается к этому контейнеру, а не к окну:
+   wrap должен иметь фиксированную высоту и вертикальную прокрутку. */
+.timesheet-wrap {
+    max-height: calc(100vh - 220px);
+    min-height: 260px;
+    overflow: auto;
+}
 .timesheet thead th {
     position: sticky;
-    top: 60px; /* Высота топбара, чтобы шапка не залезала под неё */
+    top: 0; /* прилипаем к верху самого скролл-контейнера */
     z-index: 10;
 }
 
@@ -777,7 +785,14 @@ main.main-wide {
         background: #fff;
     }
     .timesheet-wrap {
+        max-height: none !important;
+        min-height: 0 !important;
+        height: auto !important;
         overflow: visible !important;
+    }
+    /* В печати шапка не должна «прилипать» */
+    .timesheet thead th {
+        position: static !important;
     }
     .timesheet .sticky-col,
     .timesheet .site-col {
